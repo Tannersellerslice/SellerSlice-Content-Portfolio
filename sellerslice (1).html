@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SellerSlice — Amazon creative portfolio</title>
+<meta name="description" content="SellerSlice builds Amazon listing creative: main images, gallery infographics, A+ modules and brand stores. See the work and what it did.">
+<meta name="theme-color" content="#08090b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&family=DM+Mono:wght@400;500&family=Instrument+Sans:wght@400..600&display=swap" rel="stylesheet">
+<style>
+/* ─────────────────────────────────────────────
+   TOKENS — black & silver. No hue anywhere;
+   the only "colour" on this page is light.
+   ───────────────────────────────────────────── */
+:root{
+  --void:#08090b;
+  --coal:#0d0f13;
+  --coal-2:#111419;
+  --edge:rgba(214,221,232,.10);
+  --edge-lit:rgba(214,221,232,.30);
+  --silver:#d7dde6;
+  --silver-2:rgba(215,221,230,.62);
+  --silver-3:rgba(215,221,230,.36);
+
+  --chrome:linear-gradient(100deg,
+      #7d8593 0%, #cdd4df 14%, #ffffff 26%, #929aa8 38%,
+      #e8edf4 52%, #838b99 66%, #dde3ec 80%, #8b93a1 100%);
+  --plate:linear-gradient(163deg,
+      #f4f7fb 0%, #d2d8e2 22%, #a7aeba 44%, #e4e9f1 62%, #b6bdc9 82%, #eef2f7 100%);
+
+  --display:"Archivo",system-ui,sans-serif;
+  --body:"Instrument Sans",system-ui,sans-serif;
+  --mono:"DM Mono",ui-monospace,monospace;
+
+  --pad:clamp(20px,4.5vw,64px);
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--void);color:var(--silver);
+  font-family:var(--body);font-size:16px;line-height:1.55;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden;
+}
+a{color:inherit;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation}
+:focus-visible{outline:1px solid var(--silver);outline-offset:3px;border-radius:2px}
+
+.label{
+  font-family:var(--mono);font-size:10.5px;font-weight:400;
+  letter-spacing:.16em;text-transform:uppercase;line-height:1.4;
+}
+
+/* chrome text — the highlight drifts across it, slowly */
+.chrome{
+  background-image:var(--chrome);background-size:280% 100%;
+  -webkit-background-clip:text;background-clip:text;
+  color:transparent;
+  animation:sheen 18s linear infinite;
+}
+@keyframes sheen{to{background-position:280% 0}}
+
+/* ─────────────────────────────────────────────
+   AMBIENT BACKGROUND — three slow orbs, a
+   masked hairline mesh, and film grain.
+   ───────────────────────────────────────────── */
+.amb{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.orb{
+  position:absolute;border-radius:50%;filter:blur(90px);
+  will-change:transform,opacity;
+}
+.orb.a{
+  width:70vw;height:70vw;left:-18vw;top:-24vw;
+  background:radial-gradient(circle,rgba(168,183,206,.16),transparent 66%);
+  animation:drift-a 34s ease-in-out infinite;
+}
+.orb.b{
+  width:60vw;height:60vw;right:-16vw;top:14vh;
+  background:radial-gradient(circle,rgba(196,206,224,.12),transparent 64%);
+  animation:drift-b 46s ease-in-out infinite;
+}
+.orb.c{
+  width:80vw;height:80vw;left:22vw;bottom:-36vw;
+  background:radial-gradient(circle,rgba(140,156,180,.13),transparent 68%);
+  animation:drift-c 58s ease-in-out infinite;
+}
+@keyframes drift-a{
+  0%,100%{transform:translate3d(0,0,0) scale(1);opacity:.75}
+  50%    {transform:translate3d(6vw,5vh,0) scale(1.18);opacity:1}
+}
+@keyframes drift-b{
+  0%,100%{transform:translate3d(0,0,0) scale(1.1);opacity:1}
+  50%    {transform:translate3d(-7vw,8vh,0) scale(.9);opacity:.6}
+}
+@keyframes drift-c{
+  0%,100%{transform:translate3d(0,0,0) scale(.95);opacity:.65}
+  50%    {transform:translate3d(-5vw,-6vh,0) scale(1.15);opacity:.95}
+}
+.mesh{
+  position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(215,221,230,.055) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(215,221,230,.055) 1px,transparent 1px);
+  background-size:78px 78px;
+  -webkit-mask-image:radial-gradient(ellipse 90% 60% at 50% 0%,#000 0%,transparent 78%);
+  mask-image:radial-gradient(ellipse 90% 60% at 50% 0%,#000 0%,transparent 78%);
+}
+.grain{
+  position:absolute;inset:-50%;opacity:.05;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.page{position:relative;z-index:1}
+
+/* ─────────────────────────────────────────────
+   HEADER
+   ───────────────────────────────────────────── */
+.bar{
+  position:sticky;top:0;z-index:40;
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding:14px var(--pad);
+  background:rgba(8,9,11,.72);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--edge);
+}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+.brand b{font-family:var(--display);font-weight:700;font-size:18px;letter-spacing:-.02em;
+  font-stretch:108%}
+.slice{width:13px;height:13px;background:var(--plate);
+  clip-path:polygon(0 0,100% 0,100% 100%);border-radius:1px}
+.bar .cta{
+  border:1px solid var(--edge-lit);border-radius:100px;padding:8px 17px;
+  text-decoration:none;color:var(--silver-2);
+  transition:color .25s var(--ease),border-color .25s var(--ease),background .25s var(--ease);
+}
+.bar .cta:hover{color:var(--void);background:var(--plate);border-color:transparent}
+
+/* ─────────────────────────────────────────────
+   MASTHEAD — the logotype, and nothing else
+   ───────────────────────────────────────────── */
+.mast{
+  padding:clamp(64px,13vw,168px) var(--pad) clamp(52px,8vw,104px);
+  display:flex;flex-direction:column;align-items:center;
+}
+.logotype{
+  margin:0;text-align:center;
+  font-family:var(--display);font-weight:700;font-stretch:108%;
+  font-size:clamp(2.7rem,12.4vw,10.5rem);line-height:.9;letter-spacing:-.045em;
+}
+/* polished metal sits on a dark surface and reflects into it */
+.reflect{
+  display:block;margin-top:-.06em;
+  font-family:var(--display);font-weight:700;font-stretch:108%;
+  font-size:clamp(2.7rem,12.4vw,10.5rem);line-height:.9;letter-spacing:-.045em;
+  transform:scaleY(-1);opacity:.11;filter:blur(2px);
+  -webkit-mask-image:linear-gradient(to top,#000 0%,transparent 58%);
+  mask-image:linear-gradient(to top,#000 0%,transparent 58%);
+  pointer-events:none;
+}
+
+/* ─────────────────────────────────────────────
+   VIEW CONTROL
+   ───────────────────────────────────────────── */
+.controls{
+  display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  padding-bottom:17px;margin-bottom:20px;border-bottom:1px solid var(--edge);
+}
+.seg{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--edge);border-radius:100px}
+.seg button{
+  padding:8px 19px;border-radius:100px;color:var(--silver-3);
+  transition:color .25s var(--ease),background-image .25s var(--ease);
+}
+.seg button:hover{color:var(--silver)}
+.seg button[aria-pressed="true"]{background-image:var(--plate);color:var(--void)}
+.tally{color:var(--silver-3)}
+
+/* category sections */
+.cat+.cat{margin-top:clamp(36px,5vw,58px)}
+.cat-head{display:flex;align-items:center;gap:15px;margin-bottom:13px}
+.cat-head h2{
+  font-family:var(--display);font-weight:600;font-stretch:106%;
+  font-size:clamp(1.02rem,1.9vw,1.32rem);letter-spacing:-.02em;
+  margin:0;white-space:nowrap;color:var(--silver);
+}
+.cat-head .n{color:var(--silver-3);flex:0 0 auto}
+.cat-head .rule{flex:1;height:1px;background:var(--edge)}
+
+.enter{animation:enter .45s var(--ease) both}
+@keyframes enter{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+
+/* ─────────────────────────────────────────────
+   BRAND GRID — tiles behave like brushed metal
+   ───────────────────────────────────────────── */
+.work{padding:0 var(--pad) clamp(64px,9vw,124px);max-width:1500px;margin:0 auto}
+.grid{display:grid;gap:9px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.tile{
+  position:relative;overflow:hidden;isolation:isolate;
+  aspect-ratio:5/3.4;width:100%;padding:20px;
+  display:grid;place-items:center;text-align:center;
+  background:linear-gradient(180deg,var(--coal-2),var(--coal));
+  border:1px solid var(--edge);border-radius:9px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.045);
+  transition:border-color .3s var(--ease),transform .3s var(--ease);
+}
+.tile:hover,.tile:focus-visible{border-color:var(--edge-lit);transform:translateY(-2px)}
+
+.mark{max-width:78%;max-height:56%;object-fit:contain;display:block;
+  filter:grayscale(1) brightness(1.7) contrast(.9);opacity:.72;
+  transition:opacity .25s var(--ease)}
+.wordmark{
+  line-height:1.05;font-size:clamp(15px,1.55vw,22px);color:var(--silver-2);
+  transition:opacity .25s var(--ease);
+}
+.tile:hover .wordmark,.tile:focus-visible .wordmark,
+.tile:hover .mark,.tile:focus-visible .mark{opacity:0}
+
+/* the slice: a silver plate wipes diagonally across the tile */
+.reveal{
+  position:absolute;inset:0;z-index:2;
+  background-image:var(--plate);color:var(--void);
+  display:flex;flex-direction:column;justify-content:center;align-items:center;gap:7px;
+  padding:16px;
+  clip-path:polygon(0 101%,100% 101%,100% 101%,0 101%);
+  transition:clip-path .5s var(--ease);
+}
+.reveal::after{ /* brushed grain across the plate */
+  content:"";position:absolute;inset:0;opacity:.16;
+  background:repeating-linear-gradient(163deg,
+    rgba(255,255,255,.5) 0 1px,transparent 1px 3px);
+}
+.tile:hover .reveal,.tile:focus-visible .reveal{
+  clip-path:polygon(0 -16%,100% -48%,100% 101%,0 101%);
+}
+.reveal .n{
+  position:relative;z-index:1;
+  font-family:var(--display);font-weight:700;font-stretch:108%;
+  letter-spacing:-.035em;font-size:clamp(1.7rem,3.1vw,2.55rem);line-height:1;
+}
+.reveal .l{
+  position:relative;z-index:1;
+  font-family:var(--mono);font-size:9px;letter-spacing:.15em;text-transform:uppercase;
+  color:rgba(8,9,11,.66);
+}
+.tile .open{
+  position:absolute;left:13px;bottom:11px;z-index:3;
+  font-family:var(--mono);font-size:9px;letter-spacing:.15em;text-transform:uppercase;
+  color:rgba(8,9,11,.55);opacity:0;transition:opacity .3s var(--ease) .12s;
+}
+.tile:hover .open,.tile:focus-visible .open{opacity:1}
+
+/* ─────────────────────────────────────────────
+   MODAL — structured like a detail page
+   ───────────────────────────────────────────── */
+.scrim{
+  position:fixed;inset:0;z-index:100;display:none;
+  background:rgba(4,5,7,.66);backdrop-filter:blur(7px);
+  padding:clamp(10px,3vw,40px);overflow-y:auto;
+}
+.scrim.on{display:grid;place-items:start center}
+.sheet{
+  width:min(1080px,100%);border-radius:13px;overflow:hidden;
+  background:linear-gradient(180deg,#12151a,var(--coal));
+  border:1px solid var(--edge-lit);
+  box-shadow:0 40px 100px -24px #000, inset 0 1px 0 rgba(255,255,255,.07);
+  opacity:0;transform:translateY(14px);
+  transition:opacity .34s var(--ease),transform .34s var(--ease);
+}
+.scrim.on .sheet{opacity:1;transform:none}
+
+.sheet-top{
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding:18px clamp(18px,3vw,30px);border-bottom:1px solid var(--edge);
+  position:sticky;top:0;background:rgba(18,21,26,.92);backdrop-filter:blur(10px);z-index:5;
+}
+.sheet-top .who{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;min-width:0}
+#m-name{font-family:var(--display);font-weight:700;font-stretch:108%;
+  font-size:clamp(1.15rem,2.4vw,1.6rem);letter-spacing:-.03em;line-height:1}
+#m-cat{color:var(--silver-3)}
+.close{
+  flex:0 0 auto;width:36px;height:36px;border:1px solid var(--edge);border-radius:50%;
+  display:grid;place-items:center;font-size:16px;line-height:1;color:var(--silver-2);
+  transition:background .25s var(--ease),color .25s var(--ease),border-color .25s var(--ease);
+}
+.close:hover{background:var(--plate);color:var(--void);border-color:transparent}
+
+.sheet-body{display:grid;grid-template-columns:1.32fr 1fr}
+.gallery{padding:clamp(18px,3vw,30px);border-right:1px solid var(--edge);min-width:0}
+.stage{
+  width:100%;aspect-ratio:1/1;border-radius:8px;overflow:hidden;
+  background:#0a0c0f;display:grid;place-items:center;
+}
+.stage img{width:100%;height:100%;object-fit:cover;display:block}
+.ph{
+  width:100%;height:100%;display:flex;flex-direction:column;justify-content:flex-end;
+  padding:20px;gap:5px;border-radius:8px;
+  border:1px dashed var(--edge-lit);
+  background:linear-gradient(163deg,transparent 49.4%,rgba(215,221,230,.055) 50%),#0a0c0f;
+}
+.ph .label{color:var(--silver-2)}
+.ph small{color:var(--silver-3);font-size:12px}
+.thumbs{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.thumb{
+  width:60px;height:60px;border-radius:6px;overflow:hidden;flex:0 0 auto;padding:0;
+  border:1px solid var(--edge);background:#0a0c0f;
+  display:grid;place-items:center;
+  font-family:var(--mono);font-size:9px;color:var(--silver-3);
+  transition:border-color .2s var(--ease),color .2s var(--ease);
+}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.thumb:hover{border-color:var(--edge-lit);color:var(--silver)}
+.thumb[aria-current="true"]{border-color:var(--silver);color:var(--silver)}
+
+.rail{padding:clamp(18px,3vw,30px);min-width:0}
+.rail .h3{margin:0 0 11px;color:var(--silver-3)}
+.rail p.sum{margin:0 0 27px;color:var(--silver-2);font-size:15px}
+.scope{list-style:none;margin:0 0 29px;padding:0;border-top:1px solid var(--edge)}
+.scope li{
+  padding:9px 0;border-bottom:1px solid var(--edge);font-size:14.5px;
+  display:flex;gap:11px;align-items:baseline;color:var(--silver-2);
+}
+.scope li::before{content:"";width:7px;height:7px;flex:0 0 auto;
+  background:var(--plate);clip-path:polygon(0 0,100% 0,100% 100%);border-radius:1px}
+.results{display:flex;flex-direction:column}
+.res{padding:15px 0;border-top:1px solid var(--edge)}
+.res:first-child{border-top:1px solid var(--edge-lit)}
+.res .v{
+  font-family:var(--display);font-weight:700;font-stretch:110%;letter-spacing:-.04em;
+  font-size:clamp(2rem,4.4vw,2.85rem);line-height:1;width:fit-content;
+}
+.res .k{margin-top:6px;color:var(--silver)}
+.res .note{color:var(--silver-3);font-size:13px;margin-top:2px}
+
+/* ─────────────────────────────────────────────
+   RESPONSIVE / MOTION
+   Mobile is the primary surface. Two things drive
+   these rules: no hover means the metrics have to
+   be visible without interaction, and the ambient
+   layer has to cost less on a phone GPU.
+   ───────────────────────────────────────────── */
+.rail{display:flex;flex-direction:column}
+.blk-brief{order:1}.blk-scope{order:2}.blk-results{order:3}
+
+@media (max-width:980px){
+  .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .sheet-body{grid-template-columns:1fr}
+  .gallery{border-right:0;border-bottom:1px solid var(--edge)}
+  .stage{aspect-ratio:4/3}
+  /* results are the payload — don't bury them under the brief */
+  .blk-results{order:1;margin-bottom:28px}
+  .blk-brief{order:2}
+  .blk-scope{order:3}
+  .blk-scope .scope{margin-bottom:0}
+}
+
+/* ── TOUCH: no hover, so the number lives on the tile ── */
+@media (hover:none){
+  .tile{padding:16px 14px 62px;align-items:center}
+  .tile .wordmark,.tile .mark{opacity:.78}
+  .tile:hover{transform:none}
+  .tile .open{display:none}
+
+  /* the slice becomes a fixed hairline, metric sitting under it */
+  .reveal{
+    inset:auto 0 0 0;clip-path:none;
+    background-image:none;
+    background:linear-gradient(180deg,rgba(215,221,230,.045),transparent);
+    color:var(--silver);
+    justify-content:flex-end;align-items:center;gap:3px;
+    padding:12px 12px 13px;
+  }
+  .reveal::after{
+    inset:auto 0 auto 0;top:0;height:14px;opacity:1;background:none;
+    border-top:1px solid var(--edge-lit);
+    transform:skewY(-3.2deg);transform-origin:left center;
+  }
+  .reveal .n{font-size:clamp(1.05rem,4.6vw,1.5rem);color:var(--silver)}
+  .reveal .l{font-size:8px;letter-spacing:.13em;color:var(--silver-3)}
+  .tile:active{border-color:var(--edge-lit);transform:scale(.985)}
+}
+
+@media (max-width:620px){
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .tile{aspect-ratio:1/1}
+  .wordmark{font-size:clamp(13px,3.6vw,16px);overflow-wrap:anywhere}
+  .label{font-size:11px;letter-spacing:.13em}
+
+  /* control row: full-width targets, count dropped for space */
+  .controls{padding-bottom:14px;margin-bottom:16px}
+  .seg{width:100%}
+  .seg button{flex:1;padding:11px 8px;text-align:center}
+  .tally{display:none}
+  .cat-head{gap:11px}
+
+  /* modal becomes a full-bleed sheet */
+  .scrim{padding:0}
+  .scrim.on{place-items:stretch}
+  .sheet{border-radius:0;border:0;min-height:100%}
+  .sheet-top{padding:14px 18px}
+  .close{width:44px;height:44px}
+  .gallery,.rail{padding:18px}
+  .stage{aspect-ratio:1/1}
+  .thumbs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;
+    -webkit-overflow-scrolling:touch;padding-bottom:2px}
+  .thumbs::-webkit-scrollbar{display:none}
+  .thumb{width:54px;height:54px}
+  .res .v{font-size:2.4rem}
+
+  /* ambient layer: fewer, cheaper layers */
+  .orb{filter:blur(52px);will-change:auto}
+  .orb.c{display:none}
+  .grain{inset:0;opacity:.04}
+  .mesh{background-size:60px 60px}
+  .bar{background:rgba(8,9,11,.94);backdrop-filter:none}
+  .scrim{backdrop-filter:none;background:rgba(4,5,7,.8)}
+  .sheet-top{background:#12151a;backdrop-filter:none}
+}
+
+@media (prefers-reduced-motion:reduce){
+  *{transition-duration:.01ms!important;animation:none!important}
+  .chrome{background-position:32% 0}
+}
+</style>
+</head>
+<body>
+
+<!-- ambient layer -->
+<div class="amb" aria-hidden="true">
+  <div class="orb a"></div><div class="orb b"></div><div class="orb c"></div>
+  <div class="mesh"></div><div class="grain"></div>
+</div>
+
+<div class="page">
+<header class="bar">
+  <a class="brand" href="#top" aria-label="SellerSlice — back to top"><span class="slice"></span></a>
+  <a class="cta label" href="mailto:hello@sellerslice.com">Start a project</a>
+</header>
+
+<main id="top">
+  <section class="mast">
+    <h1 class="logotype chrome">SellerSlice</h1>
+    <span class="reflect chrome" aria-hidden="true">SellerSlice</span>
+  </section>
+
+  <section class="work" aria-label="Brands we've worked with">
+    <div class="controls">
+      <div class="seg" role="group" aria-label="View">
+        <button class="label" id="v-overview" data-view="overview" aria-pressed="true">Overview</button>
+        <button class="label" id="v-category" data-view="category" aria-pressed="false">By category</button>
+      </div>
+      <span class="tally label" id="tally"></span>
+    </div>
+    <div id="work-body"></div>
+  </section>
+</main>
+</div>
+
+<!-- MODAL -->
+<div class="scrim" id="scrim" role="dialog" aria-modal="true" aria-labelledby="m-name" hidden>
+  <div class="sheet" id="sheet">
+    <div class="sheet-top">
+      <div class="who">
+        <span id="m-name"></span>
+        <span id="m-cat" class="label"></span>
+      </div>
+      <button class="close" id="close" aria-label="Close">✕</button>
+    </div>
+    <div class="sheet-body">
+      <div class="gallery">
+        <div class="stage" id="stage"></div>
+        <div class="thumbs" id="thumbs"></div>
+      </div>
+      <div class="rail">
+        <div class="blk blk-brief">
+          <p class="label h3">The brief</p>
+          <p class="sum" id="m-sum"></p>
+        </div>
+        <div class="blk blk-scope">
+          <p class="label h3">What we made</p>
+          <ul class="scope" id="m-scope"></ul>
+        </div>
+        <div class="blk blk-results">
+          <p class="label h3">What it did</p>
+          <div class="results" id="m-res"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════════════════════
+   EDIT EVERYTHING BELOW. One object per brand.
+
+   logo    : path to a logo image, e.g. "logos/northgrain.svg"
+             (null falls back to the styled text wordmark)
+             Logos are auto-desaturated to silver to match the grid.
+   type    : wordmark styling — f: "d" display / "b" body / "m" mono,
+             w: weight, u: uppercase, t: letter-spacing
+   results : exactly 3. The first shows on the grid hover plate.
+   gallery : each item is { label, caption, src }.
+             Add src:"images/whatever.jpg" for the real image.
+   ══════════════════════════════════════════════════════════════ */
+const BRANDS = [
+  {
+    name:"Northgrain", logo:null, type:{f:"d",w:800,u:true,t:"-.03em"},
+    category:"Pantry & dry goods",
+    group:"Food & Beverage",
+    summary:"Nine SKUs sharing one tired photo set. Buyers couldn't tell the oat varieties apart, and returns from wrong-item purchases were climbing.",
+    scope:["Main image rebuild across 9 SKUs","6-slot gallery system with variety coding","A+ Premium comparison module","Brand store refresh"],
+    results:[
+      {v:"+41%",k:"conversion rate",note:"90 days post-launch vs. prior"},
+      {v:"−62%",k:"wrong-item returns",note:"variety coding in slots 2–3"},
+      {v:"$186K",k:"added revenue, YoY",note:"same ad spend"}
+    ],
+    gallery:[
+      {label:"Main image",caption:"Hero on white, 9-SKU system"},
+      {label:"Gallery 02",caption:"Variety colour coding"},
+      {label:"Gallery 04",caption:"Scale & serving infographic"},
+      {label:"A+ module",caption:"Comparison chart"}
+    ]
+  },
+  {
+    name:"Hydrophil", logo:null, type:{f:"b",w:400,u:true,t:".3em"},
+    category:"Insulated drinkware",
+    group:"Sporting Goods",
+    summary:"Strong reviews, weak click-through. The thumbnail read as generic in a search grid crowded with near-identical bottles.",
+    scope:["Thumbnail A/B set (4 variants)","Cold-retention infographic","Lifestyle shoot direction","Mobile-first A+ layout"],
+    results:[
+      {v:"+27%",k:"click-through rate",note:"winning thumbnail variant"},
+      {v:"+310%",k:"organic sessions",note:"rank gain on 3 head terms"},
+      {v:"+19%",k:"conversion rate",note:"after gallery rewrite"}
+    ],
+    gallery:[
+      {label:"Thumbnail A/B",caption:"Four tested variants"},
+      {label:"Gallery 03",caption:"24-hour cold retention"},
+      {label:"Gallery 05",caption:"Lifestyle, trailhead"},
+      {label:"A+ module",caption:"Mobile-first stack"}
+    ]
+  },
+  {
+    name:"Verra Pet", logo:null, type:{f:"d",w:600,u:false,t:"-.025em"},
+    category:"Pet supplements",
+    group:"Home & Pets",
+    summary:"A compliance-heavy category where the old listing buried the vet formulation story under legal copy nobody read.",
+    scope:["Ingredient-provenance gallery","Dosage-by-weight chart","Vet credibility A+ module","Subscribe & Save creative"],
+    results:[
+      {v:"+52%",k:"subscribe & save opt-in",note:"from the dosage chart"},
+      {v:"+36%",k:"conversion rate",note:"desktop and mobile"},
+      {v:"$240K",k:"added revenue, YoY",note:"across 4 SKUs"}
+    ],
+    gallery:[
+      {label:"Main image",caption:"Bottle + scoop, on white"},
+      {label:"Gallery 02",caption:"Dosage by body weight"},
+      {label:"Gallery 06",caption:"Sourcing map"},
+      {label:"A+ module",caption:"Formulated with vets"}
+    ]
+  },
+  {
+    name:"Odd Duck", logo:null, type:{f:"d",w:800,u:false,t:"-.04em"},
+    category:"Better-for-you snacks",
+    group:"Food & Beverage",
+    summary:"A brand voice that worked on DTC fell flat on Amazon, where the buyer decides in about four seconds of thumbnail.",
+    scope:["Flavour-family thumbnail system","Macro callout gallery","Multipack bundle creative","Brand store landing"],
+    results:[
+      {v:"+63%",k:"multipack attach rate",note:"bundle creative"},
+      {v:"+22%",k:"conversion rate",note:"flavour-family system"},
+      {v:"+178%",k:"branded search volume",note:"6 months"}
+    ],
+    gallery:[
+      {label:"Main image",caption:"Bag hero, flavour system"},
+      {label:"Gallery 02",caption:"Macros at a glance"},
+      {label:"Gallery 05",caption:"Multipack value math"},
+      {label:"Brand store",caption:"Flavour landing"}
+    ]
+  },
+  {
+    name:"Halden Tools", logo:null, type:{f:"m",w:500,u:true,t:".05em"},
+    category:"Hand tools & workshop",
+    group:"Outdoor & Garden",
+    summary:"A pro-grade product losing to cheaper listings because nothing in the gallery proved the build quality up close.",
+    scope:["Macro detail photography direction","Spec-comparison infographic","Use-case sequence, slots 4–6","A+ warranty module"],
+    results:[
+      {v:"+38%",k:"conversion rate",note:"vs. 90 days prior"},
+      {v:"−41%",k:"pre-purchase questions",note:"spec chart in slot 3"},
+      {v:"$112K",k:"added revenue, YoY",note:"flagship SKU"}
+    ],
+    gallery:[
+      {label:"Main image",caption:"Tool hero, on white"},
+      {label:"Gallery 03",caption:"Spec comparison"},
+      {label:"Gallery 04",caption:"Use-case sequence"},
+      {label:"A+ module",caption:"Lifetime warranty"}
+    ]
+  },
+  {
+    name:"Sable & Stone", logo:null, type:{f:"b",w:400,u:false,t:".03em"},
+    category:"Skincare",
+    group:"Health & Wellness",
+    summary:"Premium price point undercut by creative that looked mid-market next to the competitive set.",
+    scope:["Full gallery rebuild, 7 slots","Texture & application macro set","Clinical-results module","Routine-sequence A+"],
+    results:[
+      {v:"+29%",k:"conversion rate",note:"at full price, no coupon"},
+      {v:"+44%",k:"average order value",note:"routine cross-sell"},
+      {v:"+215%",k:"organic sessions",note:"rank + CTR compounding"}
+    ],
+    gallery:[
+      {label:"Main image",caption:"Jar hero, editorial light"},
+      {label:"Gallery 02",caption:"Texture macro"},
+      {label:"Gallery 04",caption:"8-week results"},
+      {label:"A+ module",caption:"The routine, in order"}
+    ]
+  },
+  {
+    name:"Peak & Pine", logo:null, type:{f:"d",w:500,u:true,t:".01em"},
+    category:"Outdoor gear",
+    group:"Outdoor & Garden",
+    summary:"Seasonal spikes with nothing to hold the listing between them. Creative was doing none of the education work.",
+    scope:["Season-agnostic hero","Pack-volume comparison graphic","Weather-condition gallery","Video storyboard"],
+    results:[
+      {v:"+33%",k:"conversion rate",note:"off-season months"},
+      {v:"+96%",k:"video view-through",note:"new storyboard"},
+      {v:"$154K",k:"added revenue, YoY",note:"off-peak quarters"}
+    ],
+    gallery:[
+      {label:"Main image",caption:"Pack hero, on white"},
+      {label:"Gallery 03",caption:"Volume comparison"},
+      {label:"Gallery 05",caption:"Four conditions"},
+      {label:"Video",caption:"30-second storyboard"}
+    ]
+  },
+  {
+    name:"Muraya", logo:null, type:{f:"d",w:800,u:true,t:".02em"},
+    category:"Haircare",
+    group:"Health & Wellness",
+    summary:"Six SKUs that looked like six different brands in the search grid, splitting the halo effect from their best seller.",
+    scope:["Unified SKU architecture","Hair-type selector graphic","Before/after gallery slot","Brand store navigation"],
+    results:[
+      {v:"+47%",k:"cross-SKU purchase rate",note:"unified architecture"},
+      {v:"+24%",k:"conversion rate",note:"hero SKU"},
+      {v:"+189%",k:"brand store visits",note:"from listing links"}
+    ],
+    gallery:[
+      {label:"Main image",caption:"Unified SKU system"},
+      {label:"Gallery 02",caption:"Find your hair type"},
+      {label:"Gallery 04",caption:"Before / after"},
+      {label:"Brand store",caption:"Range navigation"}
+    ]
+  },
+  {
+    name:"Kettle Nine", logo:null, type:{f:"m",w:400,u:true,t:".12em"},
+    category:"Cookware",
+    group:"Home & Pets",
+    summary:"A high-consideration purchase with a gallery that answered none of the questions in the review section.",
+    scope:["Question-led gallery map","Size & capacity graphic","Compatibility chart (induction, oven)","A+ care module"],
+    results:[
+      {v:"+35%",k:"conversion rate",note:"question-led gallery"},
+      {v:"−48%",k:"size-related returns",note:"capacity graphic"},
+      {v:"$97K",k:"added revenue, YoY",note:"two SKUs"}
+    ],
+    gallery:[
+      {label:"Main image",caption:"Pan hero, on white"},
+      {label:"Gallery 02",caption:"True capacity"},
+      {label:"Gallery 05",caption:"Hob compatibility"},
+      {label:"A+ module",caption:"Care & seasoning"}
+    ]
+  },
+  {
+    name:"Beckett Home", logo:null, type:{f:"b",w:400,u:true,t:".2em"},
+    category:"Bedding & linens",
+    group:"Home & Pets",
+    summary:"Colour accuracy complaints in reviews were dragging the rating, and the creative was the cause, not the product.",
+    scope:["Colour-true photography spec","Weave macro set","Bed-size fit guide","A+ colour swatch module"],
+    results:[
+      {v:"+0.4★",k:"average rating",note:"colour-accurate imagery"},
+      {v:"+31%",k:"conversion rate",note:"vs. 90 days prior"},
+      {v:"−37%",k:"return rate",note:"colour complaints"}
+    ],
+    gallery:[
+      {label:"Main image",caption:"Colour-true hero"},
+      {label:"Gallery 03",caption:"Weave macro"},
+      {label:"Gallery 04",caption:"Fit by bed size"},
+      {label:"A+ module",caption:"Full swatch range"}
+    ]
+  },
+  {
+    name:"Solventure", logo:null, type:{f:"d",w:600,u:false,t:"-.03em"},
+    category:"Portable solar",
+    group:"Technology",
+    summary:"A technical product sold on spec sheets. Nothing translated watt-hours into what a buyer actually gets.",
+    scope:["'What it charges' infographic","Field-use gallery sequence","Spec-to-plain-English chart","A+ comparison grid"],
+    results:[
+      {v:"+58%",k:"conversion rate",note:"plain-English specs"},
+      {v:"+250%",k:"organic sessions",note:"12 months"},
+      {v:"$318K",k:"added revenue, YoY",note:"category-wide"}
+    ],
+    gallery:[
+      {label:"Main image",caption:"Panel hero, on white"},
+      {label:"Gallery 02",caption:"What it charges"},
+      {label:"Gallery 04",caption:"Field use sequence"},
+      {label:"A+ module",caption:"Model comparison"}
+    ]
+  },
+  {
+    name:"Wildroot", logo:null, type:{f:"d",w:800,u:false,t:"-.045em"},
+    category:"Daily supplements",
+    group:"Health & Wellness",
+    summary:"Launch SKU with no reviews and no trust signals, competing against entrenched listings with thousands.",
+    scope:["Launch gallery, 7 slots","Third-party testing badge system","Ingredient transparency panel","A+ founder module"],
+    results:[
+      {v:"+124%",k:"week-one conversion",note:"vs. category launch benchmark"},
+      {v:"+72%",k:"add-to-cart rate",note:"testing badges"},
+      {v:"$88K",k:"first-year revenue",note:"from zero reviews"}
+    ],
+    gallery:[
+      {label:"Main image",caption:"Bottle hero, on white"},
+      {label:"Gallery 02",caption:"Third-party tested"},
+      {label:"Gallery 05",caption:"Every ingredient, why"},
+      {label:"A+ module",caption:"Why we made this"}
+    ]
+  },
+  {
+    name:"Nodewave", logo:null, type:{f:"m",w:500,u:false,t:".06em"},
+    category:"Charging & audio accessories",
+    group:"Technology",
+    summary:"A crowded accessory category where every competing thumbnail was the same black rectangle on white.",
+    scope:["Silhouette-first thumbnail","Port & wattage diagram","Device compatibility matrix","A+ teardown module"],
+    results:[
+      {v:"+44%",k:"click-through rate",note:"silhouette thumbnail"},
+      {v:"+26%",k:"conversion rate",note:"compatibility matrix"},
+      {v:"$141K",k:"added revenue, YoY",note:"three SKUs"}
+    ],
+    gallery:[
+      {label:"Main image",caption:"Silhouette hero, on white"},
+      {label:"Gallery 02",caption:"Ports & wattage"},
+      {label:"Gallery 04",caption:"Works with — matrix"},
+      {label:"A+ module",caption:"What's inside"}
+    ]
+  },
+  {
+    name:"Grit Athletic", logo:null, type:{f:"d",w:800,u:true,t:"-.02em"},
+    category:"Home gym & resistance",
+    group:"Sporting Goods",
+    summary:"Resistance bands sold on colour alone. Buyers had no way to tell which set matched their strength level.",
+    scope:["Resistance-level colour system","Exercise sequence gallery","Anchor & door-mount diagram","A+ programme module"],
+    results:[
+      {v:"+39%",k:"conversion rate",note:"resistance-level system"},
+      {v:"−53%",k:"wrong-level returns",note:"slot 2 selector"},
+      {v:"+167%",k:"organic sessions",note:"9 months"}
+    ],
+    gallery:[
+      {label:"Main image",caption:"Full set, on white"},
+      {label:"Gallery 02",caption:"Pick your resistance"},
+      {label:"Gallery 05",caption:"12 exercises"},
+      {label:"A+ module",caption:"8-week programme"}
+    ]
+  },
+  {
+    name:"Bramble & Bear", logo:null, type:{f:"b",w:400,u:false,t:".04em"},
+    category:"Wooden toys",
+    group:"Toys & Games",
+    summary:"A gifting purchase where the buyer is rarely the user. Nothing on the listing spoke to the grandparent holding the phone.",
+    scope:["Gift-context main image","Age-suitability graphic","Safety & materials panel","A+ open-play module"],
+    results:[
+      {v:"+57%",k:"conversion rate",note:"Q4 gifting window"},
+      {v:"+31%",k:"average order value",note:"gift-set cross-sell"},
+      {v:"$129K",k:"added revenue, YoY",note:"holiday season"}
+    ],
+    gallery:[
+      {label:"Main image",caption:"Set hero, gift context"},
+      {label:"Gallery 02",caption:"Ages 3–7, why"},
+      {label:"Gallery 04",caption:"Materials & finishes"},
+      {label:"A+ module",caption:"Open-ended play"}
+    ]
+  },
+  {
+    name:"Tallwood Games", logo:null, type:{f:"d",w:600,u:true,t:".05em"},
+    category:"Tabletop & board games",
+    group:"Toys & Games",
+    summary:"Box art that worked on a shelf disappeared at thumbnail size, and nothing communicated player count or play time.",
+    scope:["Thumbnail-legible box crop","Player count & time band","Components flat-lay","A+ how-to-play module"],
+    results:[
+      {v:"+48%",k:"click-through rate",note:"legible box crop"},
+      {v:"+23%",k:"conversion rate",note:"play-time band"},
+      {v:"+204%",k:"organic sessions",note:"category head terms"}
+    ],
+    gallery:[
+      {label:"Main image",caption:"Box crop, thumbnail-first"},
+      {label:"Gallery 02",caption:"2–5 players, 45 min"},
+      {label:"Gallery 03",caption:"Every component"},
+      {label:"A+ module",caption:"How to play"}
+    ]
+  }
+];
+
+/* ── render the grid ─────────────────────────────────────────── */
+const FONTS={d:"var(--display)",b:"var(--body)",m:"var(--mono)"};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function markup(b){
+  if(b.logo) return `<img class="mark" src="${esc(b.logo)}" alt="${esc(b.name)}">`;
+  const t=b.type||{};
+  const style=`font-family:${FONTS[t.f||"d"]};font-weight:${t.w||700};`
+    +`letter-spacing:${t.t||"0"};text-transform:${t.u?"uppercase":"none"};`;
+  return `<span class="wordmark" style="${style}">${esc(b.name)}</span>`;
+}
+
+/* ── views ───────────────────────────────────────────────────── */
+/* Category order shown in "By category". Empty ones are skipped. */
+const CATEGORIES = [
+  "Toys & Games","Food & Beverage","Outdoor & Garden","Home & Pets",
+  "Technology","Sporting Goods","Health & Wellness"
+];
+/* Set to true to show only brands marked fav:true in the Overview. */
+const OVERVIEW_FAVOURITES_ONLY = false;
+
+const tile=(b,i)=>`
+  <button class="tile" data-i="${i}" aria-label="See the work for ${esc(b.name)}">
+    ${markup(b)}
+    <span class="reveal" aria-hidden="true">
+      <span class="n">${esc(b.results[0].v)}</span>
+      <span class="l">${esc(b.results[0].k)}</span>
+    </span>
+    <span class="open" aria-hidden="true">View work →</span>
+  </button>`;
+
+const body=document.getElementById("work-body"),tally=document.getElementById("tally");
+
+function render(view){
+  if(view==="category"){
+    const groups=CATEGORIES
+      .map(c=>({c,items:BRANDS.map((b,i)=>({b,i})).filter(x=>x.b.group===c)}))
+      .filter(g=>g.items.length);
+    body.innerHTML=groups.map(g=>`
+      <section class="cat enter">
+        <div class="cat-head">
+          <h2>${esc(g.c)}</h2>
+          <span class="n label">${String(g.items.length).padStart(2,"0")}</span>
+          <span class="rule"></span>
+        </div>
+        <div class="grid">${g.items.map(x=>tile(x.b,x.i)).join("")}</div>
+      </section>`).join("");
+    tally.textContent=`${groups.length} categories`;
+  }else{
+    const items=BRANDS.map((b,i)=>({b,i}))
+      .filter(x=>!OVERVIEW_FAVOURITES_ONLY||x.b.fav);
+    body.innerHTML=`<div class="grid enter">${items.map(x=>tile(x.b,x.i)).join("")}</div>`;
+    tally.textContent=`${items.length} brands`;
+  }
+}
+
+document.querySelectorAll(".seg button").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    document.querySelectorAll(".seg button")
+      .forEach(b=>b.setAttribute("aria-pressed",String(b===btn)));
+    render(btn.dataset.view);
+  });
+});
+render("overview");
+
+/* ── modal ───────────────────────────────────────────────────── */
+const scrim=document.getElementById("scrim"),sheet=document.getElementById("sheet"),
+      stage=document.getElementById("stage"),thumbs=document.getElementById("thumbs");
+let opener=null,current=null;
+
+function slide(item){
+  stage.innerHTML=item.src
+    ? `<img src="${esc(item.src)}" alt="${esc(item.caption||item.label)}">`
+    : `<div class="ph"><span class="label">${esc(item.label)}</span><small>${esc(item.caption||"")}</small></div>`;
+}
+
+function open(i){
+  const b=current=BRANDS[i];
+  document.getElementById("m-name").textContent=b.name;
+  document.getElementById("m-cat").textContent=b.category;
+  document.getElementById("m-sum").textContent=b.summary;
+  document.getElementById("m-scope").innerHTML=b.scope.map(s=>`<li>${esc(s)}</li>`).join("");
+  document.getElementById("m-res").innerHTML=b.results.map(r=>`
+    <div class="res">
+      <div class="v chrome">${esc(r.v)}</div>
+      <div class="k">${esc(r.k)}</div>
+      ${r.note?`<div class="note">${esc(r.note)}</div>`:""}
+    </div>`).join("");
+
+  thumbs.innerHTML=b.gallery.map((g,n)=>`
+    <button class="thumb" data-n="${n}" aria-current="${n===0}" aria-label="${esc(g.label)}">
+      ${g.src?`<img src="${esc(g.src)}" alt="">`:esc(String(n+1).padStart(2,"0"))}
+    </button>`).join("");
+  slide(b.gallery[0]);
+
+  scrim.hidden=false;
+  requestAnimationFrame(()=>scrim.classList.add("on"));
+  document.body.style.overflow="hidden";
+  document.getElementById("close").focus();
+}
+
+function close(){
+  scrim.classList.remove("on");
+  document.body.style.overflow="";
+  setTimeout(()=>{scrim.hidden=true},240);
+  if(opener) opener.focus();
+}
+
+body.addEventListener("click",e=>{
+  const t=e.target.closest(".tile"); if(!t) return;
+  opener=t; open(+t.dataset.i);
+});
+thumbs.addEventListener("click",e=>{
+  const t=e.target.closest(".thumb"); if(!t) return;
+  [...thumbs.children].forEach(c=>c.setAttribute("aria-current","false"));
+  t.setAttribute("aria-current","true");
+  slide(current.gallery[+t.dataset.n]);
+});
+document.getElementById("close").addEventListener("click",close);
+scrim.addEventListener("click",e=>{ if(!sheet.contains(e.target)) close(); });
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&!scrim.hidden) close(); });
+</script>
+</body>
+</html>
